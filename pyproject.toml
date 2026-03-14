@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "flustered-cluck"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.28.1",
+    "openai>=2.28.0",
+    "pandas>=3.0.1",
+    "pygithub>=2.8.1",
+    "python-dotenv>=1.2.2",
+    "rich>=14.3.3",
+    "scikit-learn>=1.8.0",
+    "tqdm>=4.67.3",
+    "typer>=0.24.1",
+]
+
+[project.scripts]
+flustered-cluck = "flustered_cluck.main:app"
+collect-repo-issues = "flustered_cluck.main:collect_repo_issues"
+cluster-issues = "flustered_cluck.main:cluster_issues"
+
+[dependency-groups]
+dev = [
+    "hatchling>=1.29.0",
+    "pytest>=9.0.2",
+]
