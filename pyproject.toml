@@ -24,6 +24,7 @@ dependencies = [
 flustered-cluck = "flustered_cluck.main:app"
 collect-repo-issues = "flustered_cluck.collect_repo_issues:main"
 cluster-issues = "flustered_cluck.cluster_issues:main"
+dashboard = "flustered_cluck.dashboard:main"
 
 [dependency-groups]
 dev = [

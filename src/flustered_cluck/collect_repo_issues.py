@@ -1,6 +1,7 @@
 import os
 import json
 import typer
+from datetime import datetime
 from github import Github
 from dotenv import load_dotenv
 from tqdm import tqdm
@@ -11,7 +12,7 @@ console = Console()
 
 def collect_repo_issues(
     repo_name: str,
-    output_file: str = "issues.json",
+    output_file: str = None,
     limit: int = 100,
     state: str = "all",
 ):
@@ -19,6 +20,12 @@ def collect_repo_issues(
     if not token:
         console.print("[red]Error: GITHUB_TOKEN not found in .env[/red]")
         return
+
+    # Generate timestamped filename if none provided
+    if output_file is None:
+        timestamp = datetime.now().strftime("%Y%m%dT%H%M%S")
+        safe_repo_name = repo_name.replace("/", "_")
+        output_file = f"issues_{safe_repo_name}_{timestamp}.json"
 
     g = Github(token)
     try:
@@ -34,7 +41,6 @@ def collect_repo_issues(
     count = 0
     
     # Progress bar for issues
-    # Note: totalCount can be expensive/slow for large repos, but for 100 it's fine
     total_to_fetch = min(issues.totalCount, limit)
     for issue in tqdm(issues, total=total_to_fetch, desc="Issues"):
         if count >= limit:
