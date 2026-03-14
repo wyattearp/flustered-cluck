@@ -22,8 +22,8 @@ dependencies = [
 
 [project.scripts]
 flustered-cluck = "flustered_cluck.main:app"
-collect-repo-issues = "flustered_cluck.main:collect_repo_issues"
-cluster-issues = "flustered_cluck.main:cluster_issues"
+collect-repo-issues = "flustered_cluck.collect_repo_issues:main"
+cluster-issues = "flustered_cluck.cluster_issues:main"
 
 [dependency-groups]
 dev = [
