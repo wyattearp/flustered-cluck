@@ -12,6 +12,7 @@ dependencies = [
     "httpx>=0.28.1",
     "openai>=2.28.0",
     "pandas>=3.0.1",
+    "plotille>=6.0.5",
     "pygithub>=2.8.1",
     "python-dotenv>=1.2.2",
     "rich>=14.3.3",
@@ -25,9 +26,16 @@ flustered-cluck = "flustered_cluck.main:app"
 collect-repo-issues = "flustered_cluck.collect_repo_issues:main"
 cluster-issues = "flustered_cluck.cluster_issues:main"
 dashboard = "flustered_cluck.dashboard:main"
+inspect = "flustered_cluck.inspect:main"
+verify = "flustered_cluck.verify:main"
+collect-source = "flustered_cluck.collect_source:main"
+treadmill-code = "flustered_cluck.treadmill_code:main"
+cluster-source = "flustered_cluck.cluster_source:main"
 
 [dependency-groups]
 dev = [
+    "black>=26.3.1",
     "hatchling>=1.29.0",
     "pytest>=9.0.2",
+    "ruff>=0.15.6",
 ]
