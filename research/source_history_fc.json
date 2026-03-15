@@ -1,0 +1,157 @@
+[
+  {
+    "hash": "dba7afb233fdb3b642101b5f46f46288c9796a62",
+    "author": "Wyatt Neal",
+    "email": "wyatt.neal+git@gmail.com",
+    "timestamp": 1773602393,
+    "subject": "adding more details to readme",
+    "files_changed": 1,
+    "insertions": 2,
+    "deletions": 1,
+    "files": [
+      "README.md"
+    ]
+  },
+  {
+    "hash": "17438591c0029f46614625ed7f47fc7f93678850",
+    "author": "Wyatt Neal",
+    "email": "wyatt.neal+git@gmail.com",
+    "timestamp": 1773602346,
+    "subject": "guess i need more commits to do this at the nubmer i want",
+    "files_changed": 1,
+    "insertions": 25,
+    "deletions": 15,
+    "files": [
+      "src/flustered_cluck/cluster_source.py"
+    ]
+  },
+  {
+    "hash": "16e72bf02280159c68ed163ebf217c065b8b1031",
+    "author": "Wyatt Neal",
+    "email": "wyatt.neal+git@gmail.com",
+    "timestamp": 1773602315,
+    "subject": "stashing my notes",
+    "files_changed": 1,
+    "insertions": 11,
+    "deletions": 1,
+    "files": [
+      "README.md"
+    ]
+  },
+  {
+    "hash": "c10c82d1304c8d8ae77c5240b9aedaf4b6967125",
+    "author": "Wyatt Neal",
+    "email": "wyatt.neal+git@gmail.com",
+    "timestamp": 1773601463,
+    "subject": "adding in the lock file after a few test runs",
+    "files_changed": 1,
+    "insertions": 1076,
+    "deletions": 0,
+    "files": [
+      "uv.lock"
+    ]
+  },
+  {
+    "hash": "8bae68f921f6d7039a7d2a3a5294ed7b1839a005",
+    "author": "Wyatt Neal",
+    "email": "wyatt.neal+git@gmail.com",
+    "timestamp": 1773601423,
+    "subject": "spelling / grammar",
+    "files_changed": 1,
+    "insertions": 7,
+    "deletions": 7,
+    "files": [
+      "README.md"
+    ]
+  },
+  {
+    "hash": "ed3985f2bf9ca364e1795fb8513c0b2d139a80ce",
+    "author": "Wyatt Neal",
+    "email": "wyatt.neal+git@gmail.com",
+    "timestamp": 1773600361,
+    "subject": "more notes on what i think",
+    "files_changed": 5,
+    "insertions": 177,
+    "deletions": 99,
+    "files": [
+      "README.md",
+      "src/flustered_cluck/collect_source.py",
+      "src/flustered_cluck/dashboard.py",
+      "src/flustered_cluck/treadmill_code.py",
+      "src/flustered_cluck/verify.py"
+    ]
+  },
+  {
+    "hash": "d3ff3dab45a8fe5df4defe6d2fe6f91567856ab1",
+    "author": "Wyatt Neal",
+    "email": "wyatt.neal+git@gmail.com",
+    "timestamp": 1773540370,
+    "subject": "more analyis passes - still not sure about this",
+    "files_changed": 11,
+    "insertions": 1149,
+    "deletions": 148,
+    "files": [
+      "README.md",
+      "pyproject.toml",
+      "src/flustered_cluck/cluster_issues.py",
+      "src/flustered_cluck/cluster_source.py",
+      "src/flustered_cluck/collect_repo_issues.py",
+      "src/flustered_cluck/collect_source.py",
+      "src/flustered_cluck/dashboard.py",
+      "src/flustered_cluck/inspect.py",
+      "src/flustered_cluck/main.py",
+      "src/flustered_cluck/treadmill_code.py",
+      "src/flustered_cluck/verify.py"
+    ]
+  },
+  {
+    "hash": "bfe9da8dfa7f34ab221253926ce1a33123a2aca1",
+    "author": "Wyatt Neal",
+    "email": "wyatt.neal+git@gmail.com",
+    "timestamp": 1773524223,
+    "subject": "pass at a mostly full pipline",
+    "files_changed": 5,
+    "insertions": 289,
+    "deletions": 37,
+    "files": [
+      "pyproject.toml",
+      "src/flustered_cluck/cluster_issues.py",
+      "src/flustered_cluck/collect_repo_issues.py",
+      "src/flustered_cluck/dashboard.py",
+      "src/flustered_cluck/main.py"
+    ]
+  },
+  {
+    "hash": "ec33918acd1aa659e1569c23c307ad486584bc5d",
+    "author": "Wyatt Neal",
+    "email": "wyatt.neal+git@gmail.com",
+    "timestamp": 1773516173,
+    "subject": "first pass at clustering data",
+    "files_changed": 6,
+    "insertions": 225,
+    "deletions": 2,
+    "files": [
+      "README.md",
+      "pyproject.toml",
+      "src/flustered_cluck/__init__.py",
+      "src/flustered_cluck/cluster_issues.py",
+      "src/flustered_cluck/collect_repo_issues.py",
+      "src/flustered_cluck/main.py"
+    ]
+  },
+  {
+    "hash": "41a489eb25c3b2e4bc04fc4abd48ca03ad1cf049",
+    "author": "Wyatt Neal",
+    "email": "wyatt.neal+git@gmail.com",
+    "timestamp": 1773514216,
+    "subject": "basics",
+    "files_changed": 3,
+    "insertions": 43,
+    "deletions": 0,
+    "files": [
+      ".gitignore",
+      ".python-version",
+      "pyproject.toml"
+    ]
+  }
+]

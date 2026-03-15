@@ -1,6 +1,6 @@
 # Flustered Cluck
 
-I originally came across this thought when my friends kept saying that more and more recent updates of `claude-code` were continuing to report degraded performance over the past few weeks (2026-02-22 thru 2026-03-14).
+I originally came across this thought when my friends kept saying that more and more recent updates of `claude-code` were continuing to have degraded performance over the past few weeks (2026-02-22 thru 2026-03-14).
 The generalized hypothesis that I think we all *feel* as engineers is that **over-reliance on agentic software creation ("Going Fast") leads to systemic fragility.** ... but that's not how good engineering works.
 There needs to be something that at least pretends to be a metric, the gut feel is a good guide - but it's not an absolute.
 The challenge is that while `claude-code` does have an open source repo, it's really just issue tracking so there's no way to map closed/fixed issues based on just their releases page (issues just seem to "get closed whenever").
@@ -38,6 +38,68 @@ To check myself, I additionally attempted to verify this approach on some local 
 ### Review of `flustered-cluck`
 Of course, what would a tool be without running it on itself? Naturally, I had to add some more commits to be able to try and get the same number of clusters.
 
+Commands used:
+```
+uv run collect-source . --output-file source_history_fc.json
+uv run cluster-source . source_history_fc.json --n-clusters 10 # I don't have enough commits for 10 clusters
+uv run verify clustered_diffs_source_history_fc_20260315T152703.json
+
+Fetching diffs for 10 commits...
+Processing Diffs: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 10/10 [00:00<00:00, 359.80it/s]
+Cache size mismatch (7 vs 10). Regenerating...
+Generating Embeddings: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 10/10 [00:51<00:00,  5.18s/it]
+Embeddings cached to research/source_history_fc.json.diff_aware.embeddinggemma_300m.npy
+Clustering into 10 structural intent groups...
+Labeling structural intent groups using mistral-small:24b...
+                                   Structural Intent Clusters (Logic Workstreams)                                   
+┏━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Cluster ┃ Structural Intent Label        ┃ Commits ┃ Representative Logic Changes                                ┃
+┡━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│    0    │ Dependency Management          │       1 │ • adding in the lock file after a few test runs             │
+├─────────┼────────────────────────────────┼─────────┼─────────────────────────────────────────────────────────────┤
+│    1    │ Incremental Development        │       1 │ • pass at a mostly full pipline                             │
+├─────────┼────────────────────────────────┼─────────┼─────────────────────────────────────────────────────────────┤
+│    2    │ Text Correction                │       1 │ • spelling / grammar                                        │
+├─────────┼────────────────────────────────┼─────────┼─────────────────────────────────────────────────────────────┤
+│    3    │ Documentation Update           │       1 │ • adding more details to readme                             │
+├─────────┼────────────────────────────────┼─────────┼─────────────────────────────────────────────────────────────┤
+│    4    │ Temporary Storage              │       1 │ • stashing my notes                                         │
+├─────────┼────────────────────────────────┼─────────┼─────────────────────────────────────────────────────────────┤
+│    5    │ Incremental Development        │       1 │ • more analyis passes - still not sure about this           │
+├─────────┼────────────────────────────────┼─────────┼─────────────────────────────────────────────────────────────┤
+│    6    │ Incremental Development        │       1 │ • guess i need more commits to do this at the nubmer i want │
+├─────────┼────────────────────────────────┼─────────┼─────────────────────────────────────────────────────────────┤
+│    7    │ Initial Setup                  │       1 │ • basics                                                    │
+├─────────┼────────────────────────────────┼─────────┼─────────────────────────────────────────────────────────────┤
+│    8    │ Documentation Enhancement      │       1 │ • more notes on what i think                                │
+├─────────┼────────────────────────────────┼─────────┼─────────────────────────────────────────────────────────────┤
+│    9    │ Data Ingestion                 │       1 │ • first pass at clustering data                             │
+└─────────┴────────────────────────────────┴─────────┴─────────────────────────────────────────────────────────────┘
+
+Clustered structural history saved to 'clustered_diffs_source_history_fc_20260315T160543.json'
+
+Loading embeddings from ./research/source_history_fc.json.diff_aware.embeddinggemma_300m.npy
+╭────────────────────────────────────────────────────────╮
+│ Verification Mode: SOURCE Mode - 'Going Fast' Analysis │
+╰────────────────────────────────────────────────────────╯
+                                         Detected Source Echoes (The Treadmill)                                          
+┏━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Cluster                 ┃ Original                         ┃ Echo (Recent)                               ┃ Similarity ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━┩
+│ Incremental Development │ pass at a mostly full pipline... │ more analyis passes - still not sure abo... │       0.89 │
+└─────────────────────────┴──────────────────────────────────┴─────────────────────────────────────────────┴────────────┘
+╭──────────────────────────────── Hypothesis Verdict ───────────────────────────────────────────────────────────────────╮
+│                                                                                                                       │
+│     Final Verification Report(SOURCE)   |                                                                             │
+│                                                                                                                       │
+│     • Temporal Echoes: 1 detected.                                                                                    │
+│       (Clusters of high-similarity work appearing in short windows.)                                                  │
+│                                                                                                                       │
+│     • Treadmill Probability: MEDIUM                                                                                   │
+│                                                                                                                       │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+```
 
 
 ## Getting Started
