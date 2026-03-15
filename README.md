@@ -36,7 +36,8 @@ To check myself, I additionally attempted to verify this approach on some local 
 ### Review of `curl`
 
 ### Review of `flustered-cluck`
-Of course, what would a tool be without running it on itself?
+Of course, what would a tool be without running it on itself? Naturally, I had to add some more commits to be able to try and get the same number of clusters.
+
 
 
 ## Getting Started
