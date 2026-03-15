@@ -1,10 +1,10 @@
 # Flustered Cluck
 
-I originally came across this thought when my friends kept saying that more and more recent updates of `claude-code` were continuing to degraded performance over the past few weeks (2026-02-22 thru 026-03-14).
+I originally came across this thought when my friends kept saying that more and more recent updates of `claude-code` were continuing to report degraded performance over the past few weeks (2026-02-22 thru 2026-03-14).
 The generalized hypothesis that I think we all *feel* as engineers is that **over-reliance on agentic software creation ("Going Fast") leads to systemic fragility.** ... but that's not how good engineering works.
-There needs to be something that's a metric, the gut feel is a good guide - but it's not an absolute.
+There needs to be something that at least pretends to be a metric, the gut feel is a good guide - but it's not an absolute.
 The challenge is that while `claude-code` does have an open source repo, it's really just issue tracking so there's no way to map closed/fixed issues based on just their releases page (issues just seem to "get closed whenever").
-Now as an engineering practice, that sucks - but also, I get it - there's over 5,000 open issues, most of which have at lease 3 duplicates on them so dealing with this *should* be possible but clearly isn't because the linkage to their actual code this isn't something that's tractable by those of us on the outside.
+Now as an engineering practice, that sucks - but also, I get it - there's over 5,000 open issues, most of which have at least 3 duplicates on them so dealing with this *should* be possible but clearly isn't because the linkage to their actual code this isn't something that's tractable by those of us on the outside.
 
 That being said, I did what any good engineer with literally no time on their hands has and went to an AI to do my bidding and this is the result.
 
@@ -19,14 +19,14 @@ Since we don't have access to the code or tracking, we instead rely on the issue
 Keeping in mind that we're relying on LLMs to "guess" the answers here, we've already got some marks against us; however, we'll take that *gut feel* and see if it matches the LLM's output so we can have a level of confidence that we're at least on the right track.
 There's basically two metrics we're going to try to track our *gut feel* on:
 
-1. **Echos** - Gemini named this "Temporal Echos" after a lot of back and forth of gemini asking me what the meat-space thought was a good way to measure this - essentially we're seeing "the same problem" appear multiple times across multiple issues. Claude-code's repo already kind of tracks this, but the intent here is to take a bigger view of the repo to see if there is a "thrash" on similar issues. This would potentially indicate that code supporting these issues is a "hotspot" of activity [^1].
+1. **Echoes** - Gemini named this "Temporal Echos" after a lot of back and forth of gemini asking me what the meat-space thought was a good way to measure this - essentially we're seeing "the same problem" appear multiple times across multiple issues. Claude-code's repo already kind of tracks this, but the intent here is to take a bigger view of the repo to see if there is a "thrash" on similar issues. This would potentially indicate that code supporting these issues is a "hotspot" of activity [^1].
 2. **Post-Closure Activity** - Gemini named this "Ghost Activity" - but it's the same thing as seeing an issue as seeing team members mark something as "fixed" but then there's a whole bunch of traffic afterwards about how the fix probably doesn't address it.
-Looking around the internet, there's actually another bit of research on this [^2] which aligns with the *gut feel* assessment of agenic codes doesn't have the same grasp of the the code base.
+Looking around the internet, there's actually another bit of research on this [^2] which aligns with the *gut feel* assessment of agentic codes doesn't have the same grasp of the the code base.
 
-In the event that we have source, we can try a little more 'tactical' approach - this was more for my own sanity on some repos that I know are 99% agenic code bases (stuff gemini has written for me) and repos that haven't even seen an agent (old stuff that was all my bad coding).
+In the event that we have source, we can try a little more 'tactical' approach - this was more for my own sanity on some repos that I know are 99% agentic code bases (stuff gemini has written for me) and repos that haven't even seen an agent (old stuff that was all my bad coding).
 
 ## Results
-I've only experimented with `claude-code` (which I suspect is mostly agenically handled) and `curl` which has a pretty deft view of AI slop being added to their code base[3]
+I've only experimented with `claude-code` (which I suspect is mostly agentically handled) and `curl` which has a pretty deft view of AI slop being added to their code base [^3].
 
 ## Getting Started
 
