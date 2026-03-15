@@ -102,6 +102,7 @@ def treadmill_code(
 
 @app.command()
 def cluster_source(
+    repo_path: str = typer.Argument(..., help="Path to the local git repository"),
     input_file: str = typer.Argument(..., help="The source history JSON file"),
     n_clusters: int = typer.Option(10, help="Number of clusters to create"),
     model: str = typer.Option("embeddinggemma:300m", help="The embedding model to use"),
@@ -111,7 +112,11 @@ def cluster_source(
 ):
     """Cluster git history to find 'Developer Intent' workstreams."""
     cluster_source_cmd(
-        input_file=input_file, n_clusters=n_clusters, model=model, llm_model=llm_model
+        repo_path=repo_path,
+        input_file=input_file,
+        n_clusters=n_clusters,
+        model=model,
+        llm_model=llm_model,
     )
 
 

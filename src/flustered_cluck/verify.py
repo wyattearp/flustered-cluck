@@ -12,62 +12,72 @@ console = Console()
 
 
 def verify_agentic_failure(
-    input_file: str = typer.Argument(
-        ..., help="The clustered JSON file (e.g., clustered_issues_full_*.json)"
-    ),
-    embedding_file: str = typer.Option(
-        None, help="The .npy embedding file associated with the input"
-    ),
+    input_file: str = typer.Argument(..., help="The clustered JSON file"),
+    embedding_file: str = typer.Option(None, help="The .npy embedding file"),
     similarity_threshold: float = typer.Option(
-        0.85, help="Threshold for semantic 'Echo' detection"
+        0.85, help="Similarity threshold for echoes"
     ),
-    echo_window_days: int = typer.Option(
-        7, help="Window in days to look for echoes after closure"
-    ),
+    echo_window_days: int = typer.Option(14, help="Window in days to look for echoes"),
 ):
     if not os.path.exists(input_file):
         console.print(f"[red]Error: File {input_file} not found.[/red]")
         return
 
-    # Attempt to find embedding file if not provided
+    with open(input_file, "r") as f:
+        data = json.load(f)
+
+    if not data:
+        return
+
+    # Detect Mode
+    mode = "source" if "hash" in data[0] or "subject" in data[0] else "issue"
+
+    # Resolve Embedding File
     if embedding_file is None:
-        # Our convention: input_file.model_name.npy
-        # But clustered_issues_full_*.json came from issues_full.json
-        # The .npy is likely issues_full.json.embeddinggemma_300m.npy
-        base_name = input_file.replace("clustered_", "").split("_202")[0] + ".json"
-        embedding_file = f"{base_name}.embeddinggemma_300m.npy"
+        # Try to find the associated .npy
+        # Source diff-aware: input_file.diff_aware.model.npy
+        # Issue: input_file.model.npy
+        if mode == "source":
+            # Strip timestamp and 'clustered_diffs_' to find base
+            base = input_file.replace("clustered_diffs_", "").split("_202")[0] + ".json"
+            embedding_file = f"{base}.diff_aware.embeddinggemma_300m.npy"
+        else:
+            base = input_file.replace("clustered_", "").split("_202")[0] + ".json"
+            embedding_file = f"{base}.embeddinggemma_300m.npy"
 
     if not os.path.exists(embedding_file):
         console.print(
-            f"[yellow]Warning: Embedding file {embedding_file} not found. Echo detection will be skipped.[/yellow]"
+            f"[yellow]Warning: Embedding file {embedding_file} not found. Skipping echo detection.[/yellow]"
         )
         embeddings = None
     else:
         console.print(f"[green]Loading embeddings from {embedding_file}[/green]")
         embeddings = np.load(embedding_file)
 
-    with open(input_file, "r") as f:
-        issues = json.load(f)
+    df = pd.DataFrame(data)
 
-    df = pd.DataFrame(issues)
-    df["created_at"] = pd.to_datetime(df["created_at"])
-    df["closed_at"] = pd.to_datetime(df["closed_at"])
-    df["updated_at"] = pd.to_datetime(df["updated_at"])
+    if mode == "issue":
+        df["created_at"] = pd.to_datetime(df["created_at"])
+        df["closed_at"] = pd.to_datetime(df.get("closed_at"))
+        df["updated_at"] = pd.to_datetime(df.get("updated_at"))
+    else:
+        df["created_at"] = pd.to_datetime(df["timestamp"], unit="s")
+        # For commits, we treat every commit as a 'potential fix' that might be echoed
+        df["closed_at"] = df["created_at"]
 
     console.print(
         Panel.fit(
-            "[bold]Verification Mode: Searching for Agentic 'Going Fast' Signatures[/bold]",
+            f"[bold]Verification Mode: {mode.upper()} Mode - 'Going Fast' Analysis[/bold]",
             border_style="magenta",
         )
     )
 
-    # 1. SEARCH FOR TEMPORAL ECHOES (The "Smoking Gun")
     echo_table = Table(
-        title="Detected Temporal Echoes (Shallow Fixes)", show_lines=True
+        title=f"Detected {mode.capitalize()} Echoes (The Treadmill)", show_lines=True
     )
     echo_table.add_column("Cluster", style="cyan")
-    echo_table.add_column("Closed Issue", style="white")
-    echo_table.add_column("Echoed By (New Issue)", style="bold yellow")
+    echo_table.add_column("Original", style="white")
+    echo_table.add_column("Echo (Recent)", style="bold yellow")
     echo_table.add_column("Similarity", justify="right")
 
     echo_count = 0
@@ -75,83 +85,54 @@ def verify_agentic_failure(
         clusters = df["cluster_label"].unique()
         for label in clusters:
             cluster_df = df[df["cluster_label"] == label]
-            closed_issues = cluster_df[cluster_df["state"] == "closed"]
 
-            for _, closed_row in closed_issues.iterrows():
-                if pd.isna(closed_row["closed_at"]):
-                    continue
+            # Sort by time
+            cluster_df = cluster_df.sort_values("created_at")
 
-                # Look for issues created AFTER this was closed
-                potential_echoes = cluster_df[
-                    cluster_df["created_at"] > closed_row["closed_at"]
-                ]
+            # Compare each item to future items in the same cluster
+            rows = cluster_df.to_dict("records")
+            indices = cluster_df.index.tolist()
 
-                for _, echo_row in potential_echoes.iterrows():
-                    # Calculate Cosine Similarity
-                    idx_a = closed_row.name  # Assuming index matches npy
-                    idx_b = echo_row.name
+            for i in range(len(rows)):
+                for j in range(i + 1, len(rows)):
+                    # Time window check
+                    delta = rows[j]["created_at"] - rows[i]["created_at"]
+                    if delta.days > echo_window_days:
+                        break  # Too far apart
 
+                    # Semantic check
                     sim = cosine_similarity(
-                        embeddings[idx_a].reshape(1, -1),
-                        embeddings[idx_b].reshape(1, -1),
+                        embeddings[indices[i]].reshape(1, -1),
+                        embeddings[indices[j]].reshape(1, -1),
                     )[0][0]
 
                     if sim >= similarity_threshold:
                         echo_count += 1
+                        orig_txt = rows[i].get("title") or rows[i].get("subject")
+                        echo_txt = rows[j].get("title") or rows[j].get("subject")
                         echo_table.add_row(
                             label,
-                            f"#{closed_row['number']}: {closed_row['title'][:40]}...",
-                            f"#{echo_row['number']}: {echo_row['title'][:40]}...",
+                            f"{orig_txt[:40]}...",
+                            f"{echo_txt[:40]}...",
                             f"{sim:.2f}",
                         )
+                        break  # Only count first echo for simplicity
 
-    # 2. SEARCH FOR GHOST ACTIVITY (Post-Closure Friction)
-    ghost_table = Table(title="Ghost Activity (High Heat on Closed Issues)")
-    ghost_table.add_column("Issue", style="cyan")
-    ghost_table.add_column("Closed At")
-    ghost_table.add_column("Last Activity")
-    ghost_table.add_column("Comment Count", justify="right")
-
-    ghosts = df[df["state"] == "closed"].copy()
-    # Issues where updated_at is significantly after closed_at
-    # (Checking if comments were added after closure)
-    ghosts = ghosts[ghosts["updated_at"] > ghosts["closed_at"] + pd.Timedelta(hours=1)]
-    ghosts = ghosts.sort_values(by="updated_at", ascending=False)
-
-    for _, row in ghosts.head(10).iterrows():
-        ghost_table.add_row(
-            f"#{row['number']}: {row['title'][:50]}...",
-            row["closed_at"].strftime("%Y-%m-%d"),
-            row["updated_at"].strftime("%Y-%m-%d"),
-            str(len(row.get("comments", []))),
-        )
-
-    # OUTPUT RESULTS
     if echo_count > 0:
         console.print(echo_table)
     else:
-        console.print(
-            "[yellow]No Temporal Echoes found (Check similarity threshold or date range).[/yellow]"
-        )
+        console.print("[yellow]No semantic echoes found in this snapshot.[/yellow]")
 
-    if not ghosts.empty:
-        console.print(ghost_table)
-
-    # SUMMARY ANALYSIS
+    # SUMMARY
     summary = f"""
-    [bold underline]Final Confidence Report[/bold underline]
+    [bold underline]Final Verification Report ({mode.upper()})[/bold underline]
     
-    * [bold]Temporal Echoes:[/bold] {echo_count} detected. 
-      (High similarity issues appearing after 'fixes' suggest shallow agentic fixes.)
+    • [bold]Temporal Echoes:[/bold] {echo_count} detected. 
+      (Clusters of high-similarity work appearing in short windows.)
       
-    * [bold]Ghost Issues:[/bold] {len(ghosts)} closed issues showing post-closure heat.
-      (Community engagement on closed issues indicates unresolved systemic failure.)
-      
-    * [bold]Confidence Level:[/bold] {"[bold red]HIGH[/bold red]" if echo_count > 5 else "[bold yellow]MEDIUM[/bold yellow]" if echo_count > 0 else "[bold green]LOW[/bold green]"}
+    • [bold]Treadmill Probability:[/bold] {"[bold red]HIGH[/bold red]" if echo_count > 10 else "[bold yellow]MEDIUM[/bold yellow]" if echo_count > 0 else "[bold green]LOW[/bold green]"}
     """
-    console.print(
-        Panel(summary, title="Hypothesis: 'Going Fast' Failure", border_style="red")
-    )
+    console.print(Panel(summary, title="Hypothesis Verdict", border_style="red"))
 
 
 def main():
