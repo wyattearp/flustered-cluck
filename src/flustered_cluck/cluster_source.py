@@ -34,7 +34,6 @@ def get_embeddings(texts, client, model="embeddinggemma:300m", cache_path=None):
 
     embeddings = []
     for text in tqdm(texts, desc="Generating Embeddings"):
-        # Truncate text to avoid model limits - code diffs can be large
         truncated_text = text[:8000]
         try:
             response = client.embeddings.create(input=[truncated_text], model=model)
@@ -83,25 +82,28 @@ def cluster_source(
     processed_texts = []
     console.print(f"Fetching diffs for {len(history)} commits...")
     for commit in tqdm(history, desc="Processing Diffs"):
-        # Get diff summary
         diff = run_git_command(["show", "--format=", commit["hash"]], repo_path)
-        # Limit diff size to avoid embedding overload
         diff_summary = diff[:4000]
-
         text = f"Subject: {commit['subject']}\nFiles: {', '.join(commit['files'][:10])}\nDiff:\n{diff_summary}"
         processed_texts.append(text)
 
-    # Stage A: Embedding with Cache (Unique cache name for diff-based embeddings)
+    # Stage A: Embedding
     cache_path = f"{input_file}.diff_aware.{model.replace(':', '_')}.npy"
     embeddings = get_embeddings(processed_texts, client, model, cache_path)
 
-    # Stage B: Clustering
-    console.print(f"Clustering into {n_clusters} structural intent groups...")
-    kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
+    # Stage B: Clustering (FIXED: Ensure n_clusters <= n_samples)
+    actual_n_clusters = min(n_clusters, len(history))
+    if actual_n_clusters < n_clusters:
+        console.print(
+            f"[yellow]Reducing cluster count to {actual_n_clusters} (cannot exceed commit count).[/yellow]"
+        )
+
+    console.print(f"Clustering into {actual_n_clusters} structural intent groups...")
+    kmeans = KMeans(n_clusters=actual_n_clusters, random_state=42, n_init=10)
     labels = kmeans.fit_predict(embeddings)
 
     # Group commits by cluster
-    clusters = {i: [] for i in range(n_clusters)}
+    clusters = {i: [] for i in range(actual_n_clusters)}
     for idx, label in enumerate(labels):
         clusters[label].append(history[idx])
         history[idx]["cluster_id"] = int(label)
@@ -121,18 +123,17 @@ def cluster_source(
 
     cluster_labels = {}
 
-    for i in range(n_clusters):
+    for i in range(actual_n_clusters):
         cluster_commits = clusters[i]
-        # Include more logic context for the LLM
         examples = []
         for c in cluster_commits[:5]:
-            diff = run_git_command(
+            diff_stat = run_git_command(
                 ["show", "--format=", "--shortstat", c["hash"]], repo_path
             )[:1000]
-            examples.append(f"Msg: {c['subject']}\nChanges:\n{diff}")
+            examples.append(f"Msg: {c['subject']}\nChanges:\n{diff_stat}")
 
         prompt = f"""You are a principal architect. Analyze these code changes and provide a 3-5 word label for the logical pattern they represent.
-Return ONLY the label.
+Return ONLY the label. No preamble.
 
 COMMITS:
 {"\n---\n".join(examples)}
@@ -143,10 +144,19 @@ LOGIC PATTERN:"""
             response = client.chat.completions.create(
                 model=llm_model,
                 messages=[{"role": "user", "content": prompt}],
-                max_tokens=50,
+                max_tokens=100,
                 temperature=0.0,
             )
+
             label = response.choices[0].message.content.strip()
+            # FIX: Fallback for reasoning models like Qwen
+            if not label:
+                msg_dict = response.choices[0].message.model_dump()
+                if "reasoning" in msg_dict and msg_dict["reasoning"]:
+                    label = "Reasoning Response (Check Model Output)"
+                else:
+                    label = f"Cluster {i}"
+
             label = label.split("\n")[0].strip(' "')
         except Exception:
             label = f"Pattern {i}"
