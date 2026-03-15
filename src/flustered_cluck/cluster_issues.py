@@ -16,8 +16,21 @@ console = Console()
 
 def get_embeddings(texts, client, model="embeddinggemma:300m", cache_path=None):
     if cache_path and os.path.exists(cache_path):
-        console.print(f"[green]Loading cached embeddings from {cache_path}[/green]")
-        return np.load(cache_path)
+        try:
+            cached_data = np.load(cache_path)
+            if len(cached_data) == len(texts):
+                console.print(
+                    f"[green]Loading cached embeddings from {cache_path}[/green]"
+                )
+                return cached_data
+            else:
+                console.print(
+                    f"[yellow]Cache size mismatch ({len(cached_data)} vs {len(texts)}). Regenerating...[/yellow]"
+                )
+        except Exception as e:
+            console.print(
+                f"[yellow]Failed to load cache: {e}. Regenerating...[/yellow]"
+            )
 
     embeddings = []
     for text in tqdm(texts, desc="Generating Embeddings"):
@@ -61,7 +74,7 @@ def cluster_issues(
         base_url=os.getenv("OPENAI_BASE_URL"), api_key=os.getenv("OPENAI_API_KEY")
     )
 
-    # Prepare texts for embedding
+    # Prepare texts for embedding (Title + Body + Comments)
     processed_texts = []
     for issue in issues:
         text = f"Title: {issue['title']}\nBody: {issue['body']}\n"
@@ -76,6 +89,11 @@ def cluster_issues(
     # Stage B: Clustering
     console.print(f"Clustering into {n_clusters} groups...")
     actual_n_clusters = min(n_clusters, len(issues))
+    if actual_n_clusters < n_clusters:
+        console.print(
+            f"[yellow]Reducing cluster count to {actual_n_clusters} (cannot exceed sample count).[/yellow]"
+        )
+
     kmeans = KMeans(n_clusters=actual_n_clusters, random_state=42, n_init=10)
     labels = kmeans.fit_predict(embeddings)
 
@@ -120,13 +138,15 @@ CATEGORY NAME:"""
                 max_tokens=100,
                 temperature=0.0,
             )
+
             label = response.choices[0].message.content.strip()
             if not label:
                 msg_dict = response.choices[0].message.model_dump()
                 if "reasoning" in msg_dict and msg_dict["reasoning"]:
-                    label = "Reasoning Only Response"
+                    label = "Reasoning Response (Check Model Output)"
                 else:
-                    label = "Unlabeled (Empty Response)"
+                    label = f"Cluster {i}"
+
             label = label.split("\n")[0].strip(' "')
             label = label.replace("Category Name:", "").replace("Category:", "").strip()
 

@@ -33,7 +33,15 @@ To check myself, I additionally attempted to verify this approach on some local 
 
 ### Review of `claude-code`
 
+Commands used:
+```
+uv run collect-repo-issues anthropics/claude-code --limit 3000
+```
+
 ### Review of `curl`
+```
+uv run collect-repo-issues curl/curl --limit 3000
+```
 
 ### Review of `flustered-cluck`
 Of course, what would a tool be without running it on itself? Naturally, I had to add some more commits to be able to try and get the same number of clusters.
@@ -43,6 +51,7 @@ Commands used:
 uv run collect-source . --output-file source_history_fc.json
 uv run cluster-source . source_history_fc.json --n-clusters 10 # I don't have enough commits for 10 clusters
 uv run verify clustered_diffs_source_history_fc_20260315T152703.json
+uv run treadmill-code research/source_history_fc.json
 
 Fetching diffs for 10 commits...
 Processing Diffs: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 10/10 [00:00<00:00, 359.80it/s]
@@ -99,6 +108,34 @@ Loading embeddings from ./research/source_history_fc.json.diff_aware.embeddingge
 │                                                                                                                       │
 ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
+╭───────────────────────────────────────────────────────╮
+│ Structural Entropy Profile (Treadmill Forensic Audit) │
+╰───────────────────────────────────────────────────────╯
+                            Top 10 Architectural Hotspots & Wrestling Signals                             
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┓
+┃ File Path                                  ┃ Churn ┃ Primary Author ┃ Avg Impact ┃       Status        ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━┩
+│ README.md                                  │     6 │ Wyatt Neal     │      304.8 │     STABILIZING     │
+│ pyproject.toml                             │     4 │ Wyatt Neal     │      473.2 │      WRESTLING      │
+│ src/flustered_cluck/dashboard.py           │     3 │ Wyatt Neal     │      633.0 │     STABILIZING     │
+│ src/flustered_cluck/cluster_issues.py      │     3 │ Wyatt Neal     │      616.7 │      WRESTLING      │
+│ src/flustered_cluck/collect_repo_issues.py │     3 │ Wyatt Neal     │      616.7 │      WRESTLING      │
+│ src/flustered_cluck/main.py                │     3 │ Wyatt Neal     │      616.7 │      WRESTLING      │
+│ src/flustered_cluck/cluster_source.py      │     2 │ Wyatt Neal     │        0.0 │ Stable (Low Sample) │
+│ src/flustered_cluck/collect_source.py      │     2 │ Wyatt Neal     │        0.0 │ Stable (Low Sample) │
+│ src/flustered_cluck/treadmill_code.py      │     2 │ Wyatt Neal     │        0.0 │ Stable (Low Sample) │
+│ src/flustered_cluck/verify.py              │     2 │ Wyatt Neal     │        0.0 │ Stable (Low Sample) │
+└────────────────────────────────────────────┴───────┴────────────────┴────────────┴─────────────────────┘
+              Repository Entropy Metrics              
+┏━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━┓
+┃ Dimension               ┃     Metric ┃ Status      ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━┩
+│ Churn Concentration     │      17.1% │ STABLE      │
+│ Knowledge Fragmentation │       0.0% │ COHESIVE    │
+│ Commit Impact Ratio     │  331.4 LOC │ BRUTE-FORCE │
+│ Maintenance Load        │ 0.0% Fixes │             │
+└─────────────────────────┴────────────┴─────────────┘
+
 ```
 
 
@@ -111,7 +148,7 @@ Loading embeddings from ./research/source_history_fc.json.diff_aware.embeddingge
 ### Quick Start: Black-Box (Issues)
 ```bash
 uv run flustered-cluck collect anthropics/claude-code --limit 1000
-uv run flustered-cluck cluster issues.json --n-clusters 15
+uv run flustered-cluck cluster-issues issues.json --n-clusters 15
 uv run flustered-cluck dashboard clustered_issues_*.json
 uv run flustered-cluck verify clustered_issues_*.json
 ```

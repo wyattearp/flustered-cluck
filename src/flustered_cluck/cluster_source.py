@@ -29,12 +29,21 @@ def run_git_command(args, repo_path):
 
 def get_embeddings(texts, client, model="embeddinggemma:300m", cache_path=None):
     if cache_path and os.path.exists(cache_path):
-        cached_data = np.load(cache_path)
-        if len(cached_data) == len(texts):
-            console.print(f"[green]Loading cached embeddings from {cache_path}[/green]")
-            return cached_data
-        else:
-            console.print(f"[yellow]Cache size mismatch ({len(cached_data)} vs {len(texts)}). Regenerating...[/yellow]")
+        try:
+            cached_data = np.load(cache_path)
+            if len(cached_data) == len(texts):
+                console.print(
+                    f"[green]Loading cached embeddings from {cache_path}[/green]"
+                )
+                return cached_data
+            else:
+                console.print(
+                    f"[yellow]Cache size mismatch ({len(cached_data)} vs {len(texts)}). Regenerating...[/yellow]"
+                )
+        except Exception as e:
+            console.print(
+                f"[yellow]Failed to load cache: {e}. Regenerating...[/yellow]"
+            )
 
     embeddings = []
     for text in tqdm(texts, desc="Generating Embeddings"):
@@ -136,11 +145,12 @@ def cluster_source(
             )[:1000]
             examples.append(f"Msg: {c['subject']}\nChanges:\n{diff_stat}")
 
+        examples_for_llm = "\n---\n".join(examples)
         prompt = f"""You are a principal architect. Analyze these code changes and provide a 3-5 word label for the logical pattern they represent.
 Return ONLY the label. No preamble.
 
 COMMITS:
-{"\n---\n".join(examples)}
+{examples_for_llm}
 
 LOGIC PATTERN:"""
 

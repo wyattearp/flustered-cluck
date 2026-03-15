@@ -29,8 +29,8 @@ def collect(
     )
 
 
-@app.command()
-def cluster(
+@app.command(name="cluster-issues")
+def cluster_issues(
     input_file: str = typer.Argument(..., help="The input JSON file"),
     n_clusters: int = typer.Option(5, help="Number of clusters to create"),
     model: str = typer.Option("embeddinggemma:300m", help="The embedding model to use"),
