@@ -8,13 +8,25 @@ Now as an engineering practice, that sucks - but also, I get it - there's over 5
 
 That being said, I did what any good engineer with literally no time on their hands has and went to an AI to do my bidding and this is the result.
 
-`flustered-cluck` is an experiment Gemini and I cooked up to identify systemic failures in software projects.
+`flustered-cluck` is an experiment Gemini and I cooked up to identify systemic failures in software projects. I'm not sure if it's right, but here we are.
 It operates in two modes:
 
 * Digging through GitHub Issues
 * Digging through Git History
 
-## The Toolkit
+## Theory
+Since we don't have access to the code or tracking, we instead rely on the issue and some LLM embeddings.
+Keeping in mind that we're relying on LLMs to "guess" the answers here, we've already got some marks against us; however, we'll take that *gut feel* and see if it matches the LLM's output so we can have a level of confidence that we're at least on the right track.
+There's basically two metrics we're going to try to track our *gut feel* on:
+
+1. **Echos** - Gemini named this "Temporal Echos" after a lot of back and forth of gemini asking me what the meat-space thought was a good way to measure this - essentially we're seeing "the same problem" appear multiple times across multiple issues. Claude-code's repo already kind of tracks this, but the intent here is to take a bigger view of the repo to see if there is a "thrash" on similar issues. This would potentially indicate that code supporting these issues is a "hotspot" of activity [^1].
+2. **Post-Closure Activity** - Gemini named this "Ghost Activity" - but it's the same thing as seeing an issue as seeing team members mark something as "fixed" but then there's a whole bunch of traffic afterwards about how the fix probably doesn't address it.
+Looking around the internet, there's actually another bit of research on this [^2] which aligns with the *gut feel* assessment of agenic codes doesn't have the same grasp of the the code base.
+
+In the event that we have source, we can try a little more 'tactical' approach - this was more for my own sanity on some repos that I know are 99% agenic code bases (stuff gemini has written for me) and repos that haven't even seen an agent (old stuff that was all my bad coding).
+
+## Results
+I've only experimented with `claude-code` (which I suspect is mostly agenically handled) and `curl` which has a pretty deft view of AI slop being added to their code base[3]
 
 ## Getting Started
 
@@ -37,3 +49,9 @@ uv run flustered-cluck collect-source ./my-repo --limit 1000
 uv run flustered-cluck treadmill-code source_history.json
 uv run flustered-cluck cluster-source ./my-repo source_history.json --n-clusters 12
 ```
+
+----
+
+* [1]: Thornhill, A. (2015). "Your Code as a Crime Scene."
+* [2]: Mockus, A. (2010). "Organizational volatility and its effects on software defects."
+* [3]: [Death by a thousand slops](https://daniel.haxx.se/blog/2025/07/14/death-by-a-thousand-slops/)

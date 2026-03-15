@@ -141,13 +141,13 @@ def verify_agentic_failure(
     summary = f"""
     [bold underline]Final Confidence Report[/bold underline]
     
-    • [bold]Temporal Echoes:[/bold] {echo_count} detected. 
+    * [bold]Temporal Echoes:[/bold] {echo_count} detected. 
       (High similarity issues appearing after 'fixes' suggest shallow agentic fixes.)
       
-    • [bold]Ghost Issues:[/bold] {len(ghosts)} closed issues showing post-closure heat.
+    * [bold]Ghost Issues:[/bold] {len(ghosts)} closed issues showing post-closure heat.
       (Community engagement on closed issues indicates unresolved systemic failure.)
       
-    • [bold]Confidence Level:[/bold] {"[bold red]HIGH[/bold red]" if echo_count > 5 else "[bold yellow]MEDIUM[/bold yellow]" if echo_count > 0 else "[bold green]LOW[/bold green]"}
+    * [bold]Confidence Level:[/bold] {"[bold red]HIGH[/bold red]" if echo_count > 5 else "[bold yellow]MEDIUM[/bold yellow]" if echo_count > 0 else "[bold green]LOW[/bold green]"}
     """
     console.print(
         Panel(summary, title="Hypothesis: 'Going Fast' Failure", border_style="red")
