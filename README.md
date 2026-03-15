@@ -27,13 +27,23 @@ In the event that we have source, we can try a little more 'tactical' approach -
 
 ## Results
 I've only experimented with `claude-code` (which I suspect is mostly agentically handled) and `curl` which has a pretty deft view of AI slop being added to their code base [^3].
+To check myself, I additionally attempted to verify this approach on some local repos I had actual access to, these instead used the source base version and then clustering to allow us to understand if this approach even makes sense (again, I'm still not sure - but hey - data).
+
+> **NOTE**: I did my tests running `embeddinggemma:300m` and `qwen3.5:35b` for everything here
+
+### Review of `claude-code`
+
+### Review of `curl`
+
+### Review of `flustered-cluck`
+Of course, what would a tool be without running it on itself?
+
 
 ## Getting Started
 
 ### Prerequisites
 * A GitHub Personal Access Token.
 * An OpenAI-compatible API (e.g., **Ollama**)
-  * I did my tests running `embeddinggemma:300m` and `mistral-small:24b` for everything here
 
 ### Quick Start: Black-Box (Issues)
 ```bash
